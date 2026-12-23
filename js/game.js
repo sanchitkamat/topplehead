@@ -197,11 +197,11 @@ export function createGame(R, emit) {
     if (now - lastSnap >= (relayed ? 130 : 64)) { lastSnap = now; flush(); } if (dirty || now - lastState > 1500) push();
   }
   function join(id, name, col, o = {}) {
-    let p = P(id); if (p) { p.on = true; p.name = name; p.col = col; sync(id); push(); return; } if (S.players.length >= MAX) return 'That party is full. Five players is the most.';
+    let p = P(id); if (p) { p.on = true; p.name = name; p.col = col; push(); sync(id); return; } if (S.players.length >= MAX) return 'That party is full. Five players is the most.';
     if (S.phase !== 'lobby' && S.phase !== 'end') return 'A match is on. Try again when it ends.'; while (S.players.some(x => x.col === col)) col = (col + 1) % 5;
     S.players.push({ id, name, col, castle: num(o.castle, 0, cleanPlan(o.plan) ? CUSTOM : CASTLES.length - 1) | 0, hat: num(o.hat, 0, 9) | 0, bot: !!o.bot, on: true, slot: S.players.length, score: 0, lives: 0, up: false, out: false, dome: false }); priv[id] = { plan: cleanPlan(o.plan) }; push();
   }
-  function sync(to) { emit({ t: 'clear', to }); emit({ t: 'set', to, del: [], add: [...bodies.values()].map(desc) }); }
+  function sync(to) { emit({ t: 'clear', to }); const L = [...bodies.values()].map(desc); for (let i = 0; !i || i < L.length; i += 100) emit({ t: 'set', to, del: [], add: L.slice(i, i + 100) }); } // state first, or a phone that has just loaded throws the castles away
   function leave(id) { const p = P(id); if (!p) return; if (S.phase === 'lobby' || S.phase === 'end') S.players = S.players.filter(x => x !== p); else p.on = false; push(); }
   function handle(id, m) {
     const p = P(id); if (!p || !m) return;
