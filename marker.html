@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><title>Topplehead table marker</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#ffffff"><link rel="icon" href="icon.svg" type="image/svg+xml">
+<style>
+@font-face { font-family: Shrikhand; src: url(fonts/shrikhand.woff2) format('woff2'); } @font-face { font-family: Anek; src: url(fonts/anek.woff2) format('woff2'); font-weight: 100 800; font-stretch: 75% 125%; }
+* { box-sizing: border-box; margin: 0; } html { height: 100%; background: #fff; } body { min-height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; padding: max(8px, env(safe-area-inset-top)) 8px max(12px, env(safe-area-inset-bottom)); color: #1d1a4b; font: 550 17px/1.4 Anek, sans-serif; text-align: center; }
+svg { display: block; width: min(100vw - 16px, 74vh, 900px); height: auto; } h1 { font: 400 27px/1.05 Shrikhand, serif; color: #d8341f; } p { max-width: 34em; text-wrap: balance; padding: 0 12px; } button { font: 700 18px/1 Anek, sans-serif; color: #1d1a4b; background: #f6b21b; border: 0; border-radius: 25px; height: 48px; padding: 2px 26px 0; margin-top: 4px; cursor: pointer; } button:focus-visible { outline: 3px solid #1d1a4b; outline-offset: 3px; }
+@media (orientation: landscape) and (max-height: 600px) { body { flex-direction: row; gap: 18px; } svg { width: min(96vh, 60vw); } section { max-width: 300px; } }
+@media print { @page { margin: 12mm; } button { display: none; } body { min-height: 0; } svg { width: 15cm; } }
+</style>
+</head>
+<body>
+<svg shape-rendering="crispEdges" role="img" aria-label="Table marker" viewBox="0 0 10 10"><rect x="0" y="0" width="10" height="10" fill="white"/><rect x="1" y="1" width="8" height="8" fill="black"/><rect x="3" y="2" width="1" height="1" fill="white"/><rect x="5" y="2" width="1" height="1" fill="white"/><rect x="2" y="3" width="1" height="1" fill="white"/><rect x="5" y="3" width="1" height="1" fill="white"/><rect x="2" y="4" width="1" height="1" fill="white"/><rect x="6" y="4" width="1" height="1" fill="white"/><rect x="7" y="4" width="1" height="1" fill="white"/><rect x="5" y="5" width="1" height="1" fill="white"/><rect x="7" y="5" width="1" height="1" fill="white"/><rect x="3" y="6" width="1" height="1" fill="white"/><rect x="3" y="7" width="1" height="1" fill="white"/><rect x="4" y="7" width="1" height="1" fill="white"/><rect x="5" y="7" width="1" height="1" fill="white"/><rect x="6" y="7" width="1" height="1" fill="white"/><rect x="7" y="7" width="1" height="1" fill="white"/></svg>
+<section><h1>Table marker</h1><p>Lay this flat on the table with the screen bright, then point your playing phone at it. The board grows on top of it.</p><button id="p">Print it</button></section>
+<script>
+document.getElementById('p').onclick = () => print();
+const awake = () => navigator.wakeLock && document.visibilityState === 'visible' && navigator.wakeLock.request('screen').catch(() => {}); awake(); document.addEventListener('visibilitychange', awake); document.addEventListener('click', awake);
+</script>
+</body>
+</html>
