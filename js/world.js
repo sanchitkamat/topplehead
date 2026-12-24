@@ -1,5 +1,5 @@
 // Everything you see on the board: turned and lacquered wooden toys, drawn with three.js over the camera picture.
-import * as T from '../vendor/three.js?v=1';
+import * as T from '../vendor/three.r2.js?v=1';
 import { SHAPES, SHAPE_IDS, MATS, MAT_IDS, build } from './castles.js?v=1';
 import { STONES, STONE_IDS, BOARD, TABLE, G, local, slotAngle, kitePos } from './game.js?v=1';
 export const PAINT = ['#d8341f', '#f0a30a', '#1f8f4e', '#2350c4', '#b3246f'], IVORY = '#fff1d2', INK = '#1d1a4b', GRUMP = '#30346f';
