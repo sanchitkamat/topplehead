@@ -1,4 +1,4 @@
-import * as W3 from './world.js?v=1';
+import * as W3 from './world.js?v=2';
 import { ar, openCamera, closeCamera, cameraOn, place, walk, nudge, useMarker, seatNow, size as arSize, frame as arFrame, forward, range } from './ar.js?v=1';
 import { hostParty, joinParty, solo } from './net.js?v=1';
 import { MODES, STONES, POWERS, slotAngle, createGame, MAX, G } from './game.js?v=1';
@@ -222,7 +222,11 @@ function frame(t = now()) {
 function loop(t) { if (raf) frame(now()); requestAnimationFrame(loop); }
 
 /* ---------- start ---------- */
-W3.init($('gl')); q = devicePixelRatio >= 2 ? 1 : 1; ar.size = clamp(+(store.get('size') || 1), .55, 1.9); apply(); drawCols();
-function drawPics() { pics = W3.pictures(CASTLES); for (const k in STONES) { picImg[k] = new Image(); picImg[k].src = pics[k]; } drawOwn(); $('howPows').replaceChildren(...POWERS.map(k => el('div', {}, el('img', { src: pics[k], alt: '' }), el('p', {}, el('b', { textContent: STONES[k].name }), STONES[k].text)))); lobKey = ''; drawLobby(); }
-Promise.race([document.fonts.ready, new Promise(r => setTimeout(r, 4000))]).then(() => { W3.paintBoard([]); drawPics(); resize(); show('home'); requestAnimationFrame(loop); window.bootOk(); if ('requestIdleCallback' in window) requestIdleCallback(() => fetch('vendor/rapier.mjs').catch(() => { }), { timeout: 4000 }); });
-if (Q.has('test')) window.TH = { get S() { return S; }, get net() { return net; }, ar, W3, frame, stats, me, bag: () => bag, shoot, aim, setRaf(v) { raf = v; }, get gun() { return gun; }, get screen() { return screen; }, place, homeSeat, setPlacing, get plan() { return plan; }, bit, holdBit, tally };
+function drawPics(P) { pics = W3.pictures(CASTLES, P); for (const k in STONES) { picImg[k] = new Image(); picImg[k].src = pics[k]; } drawOwn(); $('howPows').replaceChildren(...POWERS.map(k => el('div', {}, el('img', { src: pics[k], alt: '' }), el('p', {}, el('b', { textContent: STONES[k].name }), STONES[k].text)))); lobKey = ''; drawLobby(); }
+ar.size = clamp(+(store.get('size') || 1), .55, 1.9); if (self.__light && opt.gfx === 'auto') q = 0; drawCols();
+const gap = () => new Promise(r => { let d = 0; const f = () => d++ || r(); requestAnimationFrame(() => setTimeout(f)); setTimeout(f, 200); }), upTo = (p, ms) => Promise.race([p, new Promise(r => setTimeout(r, ms))]);
+(async () => { // the menu is on screen first, the 3D toy follows
+  const B = [$('create'), $('join'), $('solo')], label = B[0].textContent; for (const b of B) b.disabled = true; B[0].textContent = 'Getting ready…'; const P = fetch('pics.json?v=1').then(r => r.json());
+  bootStage('fonts'); await Promise.all([gap(), upTo(document.fonts.ready, 2500)]); bootStage('3D setup'); W3.init($('gl')); await gap(); bootStage('table'); apply(); W3.paintBoard([]); show('home'); for (const b of B) b.disabled = false; B[0].textContent = label;
+  bootStage('pictures'); P.catch(() => null).then(async p => { drawPics(p || undefined); resize(); if (screen === 'home') stage(); }); bootStage('shaders'); await upTo(W3.ready(), 12000); bootStage('first picture'); requestAnimationFrame(t => { loop(t); window.bootOk(); }); setTimeout(() => { fetch('vendor/rapier.mjs').catch(() => { }); W3.prep(); }, 1200);
+})().catch(e => { console.error(e); bootFail(e.message); });
