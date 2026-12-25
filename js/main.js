@@ -1,4 +1,4 @@
-import * as W3 from './world.js?v=2';
+import * as W3 from './world.js?v=4';
 import { ar, openCamera, closeCamera, cameraOn, place, walk, nudge, useMarker, seatNow, size as arSize, frame as arFrame, forward, range } from './ar.js?v=1';
 import { hostParty, joinParty, solo } from './net.js?v=1';
 import { MODES, STONES, POWERS, slotAngle, createGame, MAX, G } from './game.js?v=1';
@@ -48,7 +48,7 @@ let R; async function engine() { if (!R) { const m = await import('../vendor/rap
 const maker = emit => createGame(R, emit), hooksFor = s => ({ message(m) { if (session === s) onMsg(m); }, status(t) { if (session !== s) return; if (screen === 'hud') note(t || '', t ? 1e9 : 1); else if (t) $('road').textContent = t; }, fatal(why) { if (session !== s) return; goHome(); say(why); } });
 async function enter(make, btn, host) {
   if (busy) return; if (!me.name) { me.name = 'Player ' + (1 + Math.random() * 98 | 0); $('name').value = me.name; } document.activeElement?.blur(); busy = true; say(''); unlock(); const t = btn.textContent; btn.textContent = 'Opening…'; btn.disabled = true; const hooks = hooksFor(session = {});
-  try { const c = openCamera().then(() => document.body.classList.remove('nocam'), async e => { if (!await ask(e.message + ' You can also play without it.', 'Play anyway')) throw Object.assign(Error(), { quiet: true }); document.body.classList.add('nocam'); }); await Promise.all([c, host ? engine() : 0]); net = await make(hooks); if (net.ref) onMsg({ t: 'state', S: structuredClone(net.ref.S) }); } catch (e) { net = null; session = null; closeCamera(); if (!e.quiet) say(e.message || 'Something went wrong. Try again.'); }
+  try { const c = openCamera().then(() => document.body.classList.remove('nocam'), async e => { if (!await ask(e.message + ' You can also play without it.', 'Play anyway')) throw Object.assign(Error(), { quiet: true }); document.body.classList.add('nocam'); }); await Promise.all([c, host ? engine() : 0]); await start3D(); net = await make(hooks); if (net.ref) onMsg({ t: 'state', S: structuredClone(net.ref.S) }); } catch (e) { net = null; session = null; closeCamera(); if (!e.quiet) say(e.message || 'Something went wrong. Try again.'); }
   btn.textContent = t; btn.disabled = false; busy = false; if (S && net) { show('lobby'); drawLobby(true); }
 }
 $('create').onclick = () => enter(h => hostParty(me, h, maker), $('create'), true); $('join').onclick = () => { const c = $('code').value; if (c.length !== 4) return say('Type the 4 letter party code.'); enter(h => joinParty(c, me, h), $('join')); };
@@ -225,8 +225,9 @@ function loop(t) { if (raf) frame(now()); requestAnimationFrame(loop); }
 function drawPics(P) { pics = W3.pictures(CASTLES, P); for (const k in STONES) { picImg[k] = new Image(); picImg[k].src = pics[k]; } drawOwn(); $('howPows').replaceChildren(...POWERS.map(k => el('div', {}, el('img', { src: pics[k], alt: '' }), el('p', {}, el('b', { textContent: STONES[k].name }), STONES[k].text)))); lobKey = ''; drawLobby(); }
 ar.size = clamp(+(store.get('size') || 1), .55, 1.9); if (self.__light && opt.gfx === 'auto') q = 0; drawCols();
 const gap = () => new Promise(r => { let d = 0; const f = () => d++ || r(); requestAnimationFrame(() => setTimeout(f)); setTimeout(f, 200); }), upTo = (p, ms) => Promise.race([p, new Promise(r => setTimeout(r, ms))]);
-(async () => { // the menu is on screen first, the 3D toy follows
-  const B = [$('create'), $('join'), $('solo')], label = B[0].textContent; for (const b of B) b.disabled = true; B[0].textContent = 'Getting ready…'; const P = fetch('pics.json?v=1').then(r => r.json());
-  bootStage('fonts'); await Promise.all([gap(), upTo(document.fonts.ready, 2500)]); bootStage('3D setup'); W3.init($('gl')); await gap(); bootStage('table'); apply(); W3.paintBoard([]); show('home'); for (const b of B) b.disabled = false; B[0].textContent = label;
-  bootStage('pictures'); P.catch(() => null).then(async p => { drawPics(p || undefined); resize(); if (screen === 'home') stage(); }); bootStage('shaders'); await upTo(W3.ready(), 12000); bootStage('first picture'); requestAnimationFrame(t => { loop(t); window.bootOk(); }); setTimeout(() => { fetch('vendor/rapier.mjs').catch(() => { }); W3.prep(); }, 1200);
-})().catch(e => { console.error(e); bootFail(e.message); });
+let up3; const start3D = () => up3 ||= (async () => { // the menu works on its own; the 3D toy joins it when it is ready
+  await gap(); bootStage('3D setup'); W3.init($('gl')); await gap(); bootStage('table'); apply(); W3.paintBoard([]); if (['home', 'lobby'].includes(screen)) stage(); await gap(); bootStage('shaders'); await upTo(W3.ready(), 8000); bootStage('first picture'); requestAnimationFrame(t => { loop(t); window.bootOk(); document.body.classList.add('up3'); });
+  P.catch(() => undefined).then(p => { drawPics(p); resize(); }); setTimeout(() => { fetch('vendor/rapier.mjs').catch(() => { }); W3.prep(); }, 1500);
+})(); const P = fetch('pics.json?v=1').then(r => r.json());
+show('home'); P.then(p => { const im = new Image(); im.alt = ''; im.className = 'still'; im.src = p['castle0']; document.querySelector('#home .stage').append(im); }).catch(() => { });
+setTimeout(() => start3D().catch(e => { console.error(e); bootFail(e.message); }), 300);
